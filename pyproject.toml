@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=45", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nginx_http"
+version = "0.1.0"
+description = "HTTP client and FUSE filesystem for nginx-style directory listings"
+readme = "README.md"
+requires-python = ">=3.7"
+license = {text = "CC0"}
+authors = [
+    {name = "Philip Orange", email = "git@philiporange.com"}
+]
+keywords = ["nginx", "http", "directory", "listing", "fuse", "filesystem", "download", "client"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "License :: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.7",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: System :: Filesystems",
+    "Topic :: Utilities",
+]
+
+dependencies = [
+    "requests>=2.20.0",
+    "beautifulsoup4>=4.9.0",
+    "fusepy>=3.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=6.0",
+    "pytest-cov>=2.0",
+]
+
+[project.scripts]
+nginx-http = "nginx_http.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/philiporange/nginx_http"
+Repository = "https://github.com/philiporange/nginx_http"
+Issues = "https://github.com/philiporange/nginx_http/issues"
+
+[tool.setuptools]
+packages = ["nginx_http"]
+
+[tool.setuptools.package-data]
+nginx_http = ["py.typed"]

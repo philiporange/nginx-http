@@ -1,0 +1,76 @@
+{
+  "name": "nginx_http",
+  "short_description": "Python HTTP client and FUSE filesystem for browsing and downloading from nginx-style directory listings.",
+  "long_description": "nginx_http provides comprehensive tools for interacting with nginx autoindex pages, allowing you to treat HTTP directory listings as if they were a local filesystem. It includes an HTTP client library that can parse nginx HTML listings, list directories with metadata, recursively walk directory trees, download individual files or entire directory structures with resume support, and a read-only FUSE filesystem implementation for transparent remote file access. The package supports HTTP Basic Authentication, proper handling of percent-encoded URLs, and includes caching mechanisms for improved performance.",
+  "keywords": [
+    "nginx",
+    "http",
+    "directory-listing",
+    "fuse-filesystem",
+    "file-download",
+    "client-library",
+    "cli-tool",
+    "http-client",
+    "filesystem",
+    "autoindex",
+    "web-scraping",
+    "http-authentication"
+  ],
+  "primary_language": "Python",
+  "languages": [
+    "Python"
+  ],
+  "frameworks": [
+    "requests",
+    "beautifulsoup4",
+    "fusepy"
+  ],
+  "modules": [
+    {
+      "path": "nginx_http/nginx_http.py",
+      "description": "Core HTTP client for parsing and interacting with nginx directory listings, including directory listing, file downloads with resume support, and directory tree walking."
+    },
+    {
+      "path": "nginx_http/fuse.py",
+      "description": "Read-only FUSE filesystem implementation that mounts nginx HTTP directories as local filesystems with lazy loading, caching, and directory listing support."
+    },
+    {
+      "path": "nginx_http/cli.py",
+      "description": "Command-line interface providing list, walk, download, download-dir, exists, and mount commands with support for authentication and multiple output formats."
+    },
+    {
+      "path": "nginx_http/__init__.py",
+      "description": "Package initialization exposing the main API classes: HttpNginxDirectoryClient, NginxIndexEntry, and parse_nginx_index_html."
+    }
+  ],
+  "version": "0.1.0",
+  "author": "Philip Orange <git@philiporange.com>",
+  "license": "CC0",
+  "python_version": ">=3.7",
+  "repository": "https://github.com/philiporange/nginx_http",
+  "classifiers": [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Topic :: Internet :: WWW/HTTP",
+    "Topic :: System :: Filesystems",
+    "Topic :: Utilities"
+  ],
+  "git": {
+    "is_repo": true,
+    "remote_url": "https://github.com/philiporange/nginx-http.git",
+    "github_name": "philiporange/nginx-http",
+    "default_branch": "master",
+    "last_commit": "2025-11-30T01:19:31+00:00"
+  },
+  "stats": {
+    "files": 9,
+    "lines_of_code": 1948,
+    "size_bytes": 77888
+  },
+  "generated_at": "2025-12-06T20:44:45.239101",
+  "generator_version": "1.0.0"
+}

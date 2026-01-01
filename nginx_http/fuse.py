@@ -71,14 +71,6 @@ Performance Considerations:
 - Large files can be read in chunks without loading entirely into memory
 - Cache size limits prevent unbounded memory growth
 - Connection pooling via requests.Session for HTTP efficiency
-
-AUTHOR
-------
-Philip Orange <git@philiporange.com>
-
-LICENSE
--------
-CC0 - No rights reserved
 """
 
 import errno

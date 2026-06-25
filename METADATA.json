@@ -1,20 +1,20 @@
 {
   "name": "nginx_http",
-  "short_description": "Python HTTP client and FUSE filesystem for browsing and downloading from nginx-style directory listings.",
-  "long_description": "nginx_http provides comprehensive tools for interacting with nginx autoindex pages, allowing you to treat HTTP directory listings as if they were a local filesystem. It includes an HTTP client library that can parse nginx HTML listings, list directories with metadata, recursively walk directory trees, download individual files or entire directory structures with resume support, and a read-only FUSE filesystem implementation for transparent remote file access. The package supports HTTP Basic Authentication, proper handling of percent-encoded URLs, and includes caching mechanisms for improved performance.",
+  "short_description": "Python HTTP client and FUSE filesystem for browsing nginx autoindex directory listings.",
+  "long_description": "nginx_http is a comprehensive Python package that provides tools for interacting with nginx autoindex pages as filesystems. It includes an HTTP client library that parses nginx HTML directory listings, supports recursive directory traversal similar to os.walk, downloads individual files or entire directory structures with resume capability, and implements a read-only FUSE filesystem for transparent remote file access. The package handles HTTP Basic Authentication, properly encodes percent-encoded URLs, and provides caching for improved performance. Users can interact with it through a Pythonic API or a full-featured command-line interface.",
   "keywords": [
     "nginx",
-    "http",
+    "http-client",
     "directory-listing",
     "fuse-filesystem",
     "file-download",
-    "client-library",
     "cli-tool",
-    "http-client",
-    "filesystem",
-    "autoindex",
+    "http-authentication",
+    "filesystem-mount",
     "web-scraping",
-    "http-authentication"
+    "autoindex",
+    "resume-download",
+    "library"
   ],
   "primary_language": "Python",
   "languages": [
@@ -28,19 +28,19 @@
   "modules": [
     {
       "path": "nginx_http/nginx_http.py",
-      "description": "Core HTTP client for parsing and interacting with nginx directory listings, including directory listing, file downloads with resume support, and directory tree walking."
+      "description": "Core HTTP client implementation with directory listing parsing, file downloads with byte-range and resume support, recursive directory walking, and existence checking for nginx HTML autoindex pages."
     },
     {
       "path": "nginx_http/fuse.py",
-      "description": "Read-only FUSE filesystem implementation that mounts nginx HTTP directories as local filesystems with lazy loading, caching, and directory listing support."
+      "description": "Read-only FUSE filesystem implementation with LRU file cache, directory listing cache with TTL, lazy loading, proper file attributes, and error handling for mounting nginx directories as local filesystems."
     },
     {
       "path": "nginx_http/cli.py",
-      "description": "Command-line interface providing list, walk, download, download-dir, exists, and mount commands with support for authentication and multiple output formats."
+      "description": "Command-line interface with subcommands for list, walk, download, download-dir, exists, and mount operations, supporting authentication, multiple output formats, and progress indication."
     },
     {
       "path": "nginx_http/__init__.py",
-      "description": "Package initialization exposing the main API classes: HttpNginxDirectoryClient, NginxIndexEntry, and parse_nginx_index_html."
+      "description": "Package initialization exposing public API: HttpNginxDirectoryClient class, NginxIndexEntry dataclass, and parse_nginx_index_html parsing function."
     }
   ],
   "version": "0.1.0",
@@ -48,29 +48,5 @@
   "license": "CC0",
   "python_version": ">=3.7",
   "repository": "https://github.com/philiporange/nginx_http",
-  "classifiers": [
-    "Development Status :: 4 - Beta",
-    "Intended Audience :: Developers",
-    "Intended Audience :: System Administrators",
-    "Operating System :: POSIX :: Linux",
-    "Operating System :: MacOS",
-    "Programming Language :: Python :: 3",
-    "Topic :: Internet :: WWW/HTTP",
-    "Topic :: System :: Filesystems",
-    "Topic :: Utilities"
-  ],
-  "git": {
-    "is_repo": true,
-    "remote_url": "https://github.com/philiporange/nginx-http.git",
-    "github_name": "philiporange/nginx-http",
-    "default_branch": "master",
-    "last_commit": "2025-11-30T01:19:31+00:00"
-  },
-  "stats": {
-    "files": 9,
-    "lines_of_code": 1948,
-    "size_bytes": 77888
-  },
-  "generated_at": "2025-12-06T20:44:45.239101",
-  "generator_version": "1.0.0"
+  "entry_point": "nginx-http"
 }

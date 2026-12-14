@@ -20,22 +20,26 @@ This package provides tools for interacting with nginx autoindex pages, allowing
 
 ## Installation
 
-```bash
-pip install requests beautifulsoup4 fusepy
-```
-
-Then install the package:
+Install the package and its dependencies (`requests`, `beautifulsoup4`, `fusepy`) from the repository root:
 
 ```bash
 pip install -e .
 ```
 
-Or add to `requirements.txt`:
+Or install dependencies directly:
+
+```bash
+pip install -r requirements.txt
 ```
-requests
-beautifulsoup4
-fusepy
-```
+
+Installing the package provides the `nginx-http` command-line entry point (also runnable as `python -m nginx_http.cli`).
+
+## Project Structure
+
+- `nginx_http/__init__.py` — Package exports (`HttpNginxDirectoryClient`, `NginxIndexEntry`, `parse_nginx_index_html`)
+- `nginx_http/nginx_http.py` — Core HTTP client, HTML autoindex parser, existence checks, streaming/range downloads, and recursive directory mirroring
+- `nginx_http/cli.py` — Command-line interface (`nginx-http` / `python -m nginx_http.cli`)
+- `nginx_http/fuse.py` — Read-only FUSE filesystem (`NginxHttpFuse`, `mount_nginx_http`) with TTL directory cache and LRU file cache
 
 ## Python API Usage
 
@@ -115,45 +119,44 @@ mount_nginx_http(
 
 ## Command-Line Usage
 
-The package includes a comprehensive CLI tool with multiple commands.
+After installing the package, use the `nginx-http` command (or `python -m nginx_http.cli`). Global options (`--verbose`/`-v`, `--username`/`-u`, `--password`/`-p`) must be placed **before** the subcommand.
 
 ### List Directory Contents
 
 ```bash
 # List root directory
-python -m nginx_http.cli list https://example.com/files/
+nginx-http list https://example.com/files/
 
 # List subdirectory
-python -m nginx_http.cli list https://example.com/files/ subdir/
+nginx-http list https://example.com/files/ subdir/
 
 # JSON output
-python -m nginx_http.cli list https://example.com/files/ --format json
+nginx-http list https://example.com/files/ --format json
 
 # With authentication
-python -m nginx_http.cli list https://example.com/files/ \
-    --username user --password pass
+nginx-http --username user --password pass list https://example.com/files/
 ```
 
 ### Walk Directory Tree
 
 ```bash
-python -m nginx_http.cli walk https://example.com/files/
+nginx-http walk https://example.com/files/
 ```
 
 ### Download Files
 
 ```bash
 # Download a file
-python -m nginx_http.cli download https://example.com/files/ data.zip
+nginx-http download https://example.com/files/ data.zip
 
 # Download to specific location
-python -m nginx_http.cli download https://example.com/files/ data.zip ./local.zip
+nginx-http download https://example.com/files/ data.zip ./local.zip
 
 # Download with resume support
-python -m nginx_http.cli download https://example.com/files/ large.zip --resume
+nginx-http download https://example.com/files/ large.zip --resume
 
 # Download byte range
-python -m nginx_http.cli download https://example.com/files/ file.bin local.bin \
+nginx-http download https://example.com/files/ file.bin local.bin \
     --start 0 --end 1048575
 ```
 
@@ -161,17 +164,17 @@ python -m nginx_http.cli download https://example.com/files/ file.bin local.bin 
 
 ```bash
 # Download entire directory structure
-python -m nginx_http.cli download-dir https://example.com/files/ audiobooks/
+nginx-http download-dir https://example.com/files/ audiobooks/
 
 # Download to specific location with resume
-python -m nginx_http.cli download-dir https://example.com/files/ audiobooks/ \
+nginx-http download-dir https://example.com/files/ audiobooks/ \
     ./local_audiobooks --resume
 ```
 
 ### Check Existence
 
 ```bash
-python -m nginx_http.cli exists https://example.com/files/ config.json
+nginx-http exists https://example.com/files/ config.json
 ```
 
 ### Mount as FUSE Filesystem
@@ -181,11 +184,11 @@ python -m nginx_http.cli exists https://example.com/files/ config.json
 mkdir -p /mnt/nginx
 
 # Mount (foreground mode)
-python -m nginx_http.cli mount https://example.com/files/ /mnt/nginx --foreground
+nginx-http mount https://example.com/files/ /mnt/nginx --foreground
 
 # Mount with authentication and custom cache settings
-python -m nginx_http.cli mount https://example.com/files/ /mnt/nginx \
-    --username user --password pass \
+nginx-http --username user --password pass \
+    mount https://example.com/files/ /mnt/nginx \
     --cache-ttl 300 \
     --max-cache-size 1073741824
 
@@ -211,16 +214,16 @@ grep "pattern" /mnt/nginx/logs/access.log
 
 ## Authentication
 
-All commands support HTTP Basic Authentication via command-line arguments or environment variables:
+All commands support HTTP Basic Authentication via global command-line arguments (placed before the subcommand) or environment variables:
 
 ```bash
 # Via arguments
-python -m nginx_http.cli list https://example.com/files/ --username user --password pass
+nginx-http --username user --password pass list https://example.com/files/
 
 # Via environment variables
 export NGINX_HTTP_USERNAME=user
 export NGINX_HTTP_PASSWORD=pass
-python -m nginx_http.cli list https://example.com/files/
+nginx-http list https://example.com/files/
 ```
 
 ## Nginx Autoindex Format
@@ -245,6 +248,6 @@ The FUSE filesystem provides transparent access to remote nginx directories:
 ## Requirements
 
 - Python 3.7+
-- requests
-- beautifulsoup4
-- fusepy (for FUSE filesystem support)
+- `requests>=2.20.0`
+- `beautifulsoup4>=4.9.0`
+- `fusepy>=3.0.0` (required for the CLI and FUSE filesystem; optional if importing only `nginx_http.HttpNginxDirectoryClient`)

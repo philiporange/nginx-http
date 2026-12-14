@@ -19,14 +19,14 @@ for entry in entries:
 client.download("data.zip", "./local_data.zip")
 ```
 
-Or via command-line:
+Or via command-line (using the installed `nginx-http` entry point or `python -m nginx_http.cli`):
 
 ```bash
 # List directory
-python -m nginx_http.cli list https://example.com/files/
+nginx-http list https://example.com/files/
 
 # Download a file
-python -m nginx_http.cli download https://example.com/files/ data.zip
+nginx-http download https://example.com/files/ data.zip
 ```
 
 ## Installation
@@ -183,6 +183,21 @@ if client.isdir("documents/"):
 
 ### Command-Line Interface
 
+After `pip install -e .`, the CLI is available as `nginx-http` (or via `python -m nginx_http.cli`).
+
+**Global options** (must appear **before** the subcommand):
+- `-v`, `--verbose`: Enable debug logging
+- `-u`, `--username USERNAME`: HTTP Basic Auth username (fallback: `NGINX_HTTP_USERNAME`)
+- `-p`, `--password PASSWORD`: HTTP Basic Auth password (fallback: `NGINX_HTTP_PASSWORD`)
+
+**Subcommands and options:**
+- `list BASE_URL [PATH]` — `-f`, `--format {table,json,simple}` (default: `table`)
+- `walk BASE_URL [PATH]`
+- `download BASE_URL REMOTE_PATH [LOCAL_PATH]` — `--resume`, `--start N`, `--end N`
+- `download-dir BASE_URL REMOTE_DIR [LOCAL_DIR]` — `--resume`
+- `exists BASE_URL PATH`
+- `mount BASE_URL MOUNTPOINT` — `-f`, `--foreground`, `--cache-ttl SECONDS` (default: `60`), `--max-cache-size BYTES` (default: `104857600`)
+
 #### List Directory Contents
 
 ```bash
@@ -304,7 +319,7 @@ python -m nginx_http.cli download-dir https://example.com/files/ large_dataset/ 
 ```
 Downloading directory documents/ -> documents
 This will mirror the entire remote directory structure locally.
-Download complete: documents
+Directory download complete: documents
 ```
 
 #### Check Existence
@@ -334,6 +349,9 @@ python -m nginx_http.cli mount https://example.com/files/ /mnt/nginx --foregroun
 
 # Mount in background
 python -m nginx_http.cli mount https://example.com/files/ /mnt/nginx
+
+# Or run the FUSE module directly (always mounts in foreground)
+python -m nginx_http.fuse https://example.com/files/ /mnt/nginx [USERNAME] [PASSWORD]
 
 # Unmount
 fusermount -u /mnt/nginx
@@ -574,7 +592,41 @@ print(f"Size: {entry.size} bytes")
 print(f"Modified: {entry.modified.isoformat()}")
 ```
 
-### FUSE Functions
+### parse_nginx_index_html()
+
+```python
+parse_nginx_index_html(
+    html: str,
+    current_dir: str = ""
+) -> List[NginxIndexEntry]
+```
+
+Parse raw nginx autoindex HTML (table format) into a list of `NginxIndexEntry` objects. Parent directory rows (`PARENTDIR` icon alt text or `"Parent Directory"` link text) are skipped.
+
+**Parameters:**
+- `html` (str): Raw HTML of the directory listing page
+- `current_dir` (str): Directory path relative to base URL (default: `""`)
+
+**Returns:**
+- `List[NginxIndexEntry]`: Parsed entries (empty list if no `<table>` is found)
+
+### FUSE Classes and Functions
+
+#### NginxHttpFuse
+
+```python
+from nginx_http.fuse import NginxHttpFuse
+
+fs = NginxHttpFuse(
+    client: HttpNginxDirectoryClient,
+    cache_ttl: int = 60,
+    max_cache_size: int = 100 * 1024 * 1024
+)
+fs.mount(mountpoint: str, foreground: bool = False, **kwargs)
+fs.unmount()
+```
+
+Read-only FUSE `Operations` implementation backed by `HttpNginxDirectoryClient`, with a TTL directory listing cache (`DirectoryCache`) and an in-memory LRU file cache (`LRUCache`). On first read of a file, `read()` fetches the full file via `client.fetch_bytes()` and caches it in memory.
 
 #### mount_nginx_http()
 
@@ -632,10 +684,11 @@ client = HttpNginxDirectoryClient(
 
 #### Command-Line Arguments
 
+Global authentication flags (`--username`/`-u` and `--password`/`-p`) must be placed **before** the subcommand:
+
 ```bash
-python -m nginx_http.cli list https://example.com/files/ \
-    --username myuser \
-    --password mypass
+nginx-http --username myuser --password mypass \
+    list https://example.com/files/
 ```
 
 #### Environment Variables
@@ -1373,6 +1426,14 @@ user_allow_other
 
 # Or mount without allow_other option (only mounting user can access)
 ```
+
+**Problem:** `ImportError: fusepy is required for FUSE filesystem support`
+
+`nginx_http.cli` imports `nginx_http.fuse` at module load time, so `fusepy` must be installed to use any CLI subcommand (only direct Python imports from `nginx_http` work without `fusepy`). Install with `pip install fusepy`.
+
+**Problem:** High memory usage when reading large files over FUSE
+
+`NginxHttpFuse.read()` fetches an entire file via `fetch_bytes()` on first access and stores it in the in-memory `LRUCache` (default limit: 100 MB). For very large files, prefer `download()` or `nginx-http download`, or adjust `--max-cache-size`.
 
 ### Resume Download Issues
 
